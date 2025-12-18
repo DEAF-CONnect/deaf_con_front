@@ -1,14 +1,51 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, TextInput } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function MypageScreen() {
   const [showLogout, setShowLogout] = useState(false);
   const [showText, setShowText] = useState(false);
+  const [artistList, setArtistList] = useState([]);
+  useEffect(() => {
+    loadArtistList();
+  }, []);
+  const loadArtistList = async () => {
+    try {
+      const saved = await AsyncStorage.getItem("artistList");
+      if (saved) {
+        setArtistList(JSON.parse(saved));
+      }
+    } catch (e) {
+      console.log("로드 실패:", e);
+    }
+  };
+   useEffect(() => {
+    saveArtistList();
+  }, [artistList]);
+  const saveArtistList = async () => {
+    try {
+      await AsyncStorage.setItem("artistList", JSON.stringify(artistList));
+    } catch (e) {
+      console.log("저장 실패:", e);
+    }
+  };
   const logout = () => {
     setShowLogout(!showLogout);
   };
+   // X 버튼 누르면 itemBox 추가
   const xToggle = () => {
-    setShowText(!showText);
+    const newItem = {
+      id: Date.now().toString(),
+      text: "",
+    };
+    setArtistList(prev => [...prev, newItem]);
+  };
+  const updateValue = (id, value) => {
+    setArtistList(prev =>
+      prev.map(item =>
+        item.id === id ? { ...item, text: value } : item
+      )
+    );
   };
   return (
     <View style={styles.container}>
@@ -30,7 +67,7 @@ export default function MypageScreen() {
       <View style={styles.header}>
         
         {/* 제목 */}
-        <Text style={styles.title}>게시판</Text>
+        <Text style={styles.title}>마이페이지</Text>
 
         {showLogout && (
           <TouchableOpacity style={styles.logoutButton}>
@@ -53,7 +90,19 @@ export default function MypageScreen() {
             />
           </TouchableOpacity>
         </View>
+        {artistList.map(item => (
+          <View key={item.id} style={styles.itemBox}>
+            <Text style={styles.boxTitle}>Favorite Artist</Text>
 
+            <TextInput
+              value={item.text}
+              onChangeText={(v) => updateValue(item.id, v)}
+              placeholder="Enter your favorite artist!"
+              placeholderTextColor="#999"
+              style={styles.boxInput}
+            />
+          </View>
+        ))}
         {/* 입력창 */}
         {showText &&(
         <TextInput
@@ -137,6 +186,27 @@ const styles = StyleSheet.create({
     backgroundColor: '#F4F4F4',
     borderRadius: 10,
     padding: 12,
+    fontSize: 14,
+  },
+  /* 🔥 board.jsx itemBox 스타일 그대로 */
+  itemBox: {
+    width: '100%',
+    backgroundColor: '#FAFAFB',
+    borderRadius: 10,
+    padding: 15,
+    marginVertical: 10,
+    borderWidth: 1,
+    borderColor: '#EEE',
+  },
+  boxTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+  boxInput: {
+    backgroundColor: '#F4F4F4',
+    borderRadius: 8,
+    padding: 10,
     fontSize: 14,
   },
   footer: {

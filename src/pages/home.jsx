@@ -2,6 +2,15 @@ import React from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput,Image, TouchableOpacity, Alert, Linking } from 'react-native';
 import SendIntentAndroid from 'react-native-send-intent';
 import { useEffect, useState } from 'react';
+const localArtistImages = [
+  require('../../assets/images/dami.jpeg'),
+  require('../../assets/images/gahyun.jpeg'),
+  require('../../assets/images/handong.jpeg'),
+  require('../../assets/images/jiu.jpeg'),
+  require('../../assets/images/siyeon.jpeg'),
+  require('../../assets/images/sua.jpeg'),
+  require('../../assets/images/yoohyeon.jpeg'),
+];
 const artist_data = [
   {
     id: '1',
@@ -73,11 +82,11 @@ export default function HomeScreen() {
       //기존 concert_data 와 서버에서 받아온 data 병합
       const merged = [
         ...concert_data,
-        ...data.map((item) =>({
+        ...data.map((item, index) =>({
           id: item.concertId,
           title: item.title,
           date: item.date,
-          image: { uri: item.posterUrl }
+          image: localArtistImages[index % localArtistImages.length] 
         }))
       ];
       setConcerts(merged);   // ← 받아온 데이터를 FlatList에 사용
@@ -101,11 +110,11 @@ export default function HomeScreen() {
       //기존 artist_data 와 서버에서 받아온 data 병합
       const merged = [
         ...artist_data,
-        ...data.map((item) =>({
+        ...data.map((item, index) =>({
           id: item.artistId,
           title: item.title,
           description: item.genre,
-          image: { uri: item.imageUrl }
+          image: localArtistImages[index % localArtistImages.length] 
         }))
       ];
       setArtists(merged);   // ← 받아온 데이터를 FlatList에 사용
