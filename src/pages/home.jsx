@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput,Image, TouchableOpacity, Alert, Linking } from 'react-native';
 import SendIntentAndroid from 'react-native-send-intent';
 import { useEffect, useState } from 'react';
+import config from "../config";
 const localArtistImages = [
   require('../../assets/images/dami.jpeg'),
   require('../../assets/images/gahyun.jpeg'),
@@ -70,7 +71,7 @@ export default function HomeScreen() {
   // 🎯 서버에서 콘서트 목록 조회
   const fetchConcertData = async () => {
     try {
-      const response = await fetch("http://3.35.41.240:8080/api/concerts", {
+      const response = await fetch(`${config.API_BASE_URL}/api/concerts`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json"
@@ -98,7 +99,7 @@ export default function HomeScreen() {
   // 🎯 서버에서 아티스트 목록 조회
   const fetchArtistData = async () => {
     try {
-      const response = await fetch("http://3.35.41.240:8080/api/artists", {
+      const response = await fetch(`${config.API_BASE_URL}/api/artists`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json"
@@ -124,16 +125,15 @@ export default function HomeScreen() {
     }
   };
   const openUnityApp = async (concertId) => {
-    const unityPackageName = 'com.unity.template.ar_mobile';
     
-    SendIntentAndroid.isAppInstalled(unityPackageName)
+    SendIntentAndroid.isAppInstalled(`${config.UNITY_PACKAGE}`)
       .then((isInstalled)=> {
         if(isInstalled) {
           Alert.alert(
           "전송 완료",
           `Unity 앱에 데이터 전달 완료!\nconcertId: ${concertId}`
         );
-          SendIntentAndroid.openApp(unityPackageName, {
+          SendIntentAndroid.openApp(`${config.UNITY_PACKAGE}`, {
             "concertId": concertId
           })
             .then((wasOpened) => {

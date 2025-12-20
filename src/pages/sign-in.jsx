@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Alert } from 'react-native';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 //dimport HomePage from './src/pages/home' ; 
+import url from '../config';
 export default function LoginScreen({navigation}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,7 +16,7 @@ export default function LoginScreen({navigation}) {
       return;
     }
     try {
-      const response = await fetch('http://3.35.41.240:8080/api/auth/login', {
+      const response = await fetch(`${url}/api/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json', 
