@@ -7,28 +7,33 @@ export default function MypageScreen() {
   const [showText, setShowText] = useState(false);
   const [artistList, setArtistList] = useState([]);
   useEffect(() => {
+    const loadArtistList = async () => {
+      try {
+        const saved = await AsyncStorage.getItem("artistList");
+        if(saved) {
+          setArtistList(JSON.stringify(saved));
+        }
+      }catch (e){
+        console.log("로드 실패", e)
+      }
+    }
     loadArtistList();
   }, []);
-  const loadArtistList = async () => {
-    try {
-      const saved = await AsyncStorage.getItem("artistList");
-      if (saved) {
-        setArtistList(JSON.parse(saved));
+  useEffect(() => {
+    const saveArtistList = async () => {
+      try {
+        await AsyncStorage.setItem(
+          "artistList",
+          JSON.stringify(artistList)
+        );
+      }catch (e){
+        console.log("저장 실패", e)
       }
-    } catch (e) {
-      console.log("로드 실패:", e);
     }
-  };
-   useEffect(() => {
     saveArtistList();
   }, [artistList]);
-  const saveArtistList = async () => {
-    try {
-      await AsyncStorage.setItem("artistList", JSON.stringify(artistList));
-    } catch (e) {
-      console.log("저장 실패:", e);
-    }
-  };
+
+  
   const logout = () => {
     setShowLogout(!showLogout);
   };
