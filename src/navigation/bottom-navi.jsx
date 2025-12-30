@@ -2,7 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from '../pages/home'; // Home 화면
 import BoardScreen from '../pages/board';  // Profile 화면
-import MypageScreen from '../pages/mypage';
+import MypageScreen from '../pages/Mypage/mypage';
 import { Image } from 'react-native';
 const Tab = createBottomTabNavigator();
 
